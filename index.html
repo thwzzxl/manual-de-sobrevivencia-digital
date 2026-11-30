@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#10120f">
+  <meta name="description" content="Uma experiência coletiva sobre privacidade, segurança, respeito e equilíbrio na internet. Seis módulos e uma missão para decidir juntos.">
+  <title>Manual de Sobrevivência Digital — Edição 04</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Cpath fill='%23ccff00' d='M0 0h40v40H0z'/%3E%3Ctext x='5' y='29' font-size='27' font-family='monospace'%3EM%3C/text%3E%3C/svg%3E">
+  <link rel="stylesheet" href="style.css">
+  <script defer src="script.js"></script>
+</head>
+<body>
+  <a class="skip" href="#manual">Pular para o manual</a>
+  <header class="masthead">
+    <span class="mast-note mono">SOCIOLOGIA + EDUCAÇÃO DIGITAL</span>
+    <button class="text-button" data-action="start">Apresentar <span aria-hidden="true">↗</span></button>
+  </header>
+  <main>
+    <section class="cover" id="inicio" aria-labelledby="cover-title">
+      <div class="cover-top mono"><span><i class="signal"></i> GUIA DE CAMPO / EDIÇÃO 04</span><span>ESCOLHAS REAIS. MUNDO DIGITAL.</span></div>
+      <div class="cover-composition">
+        <h1 id="cover-title"><span>Manual de</span><span>Sobrevivência</span><span class="acid">Digital<span class="period">.</span></span></h1>
+        <div class="cover-seal" aria-hidden="true"><div class="crosshair">↗</div><span class="mono">PENSE.<br>QUESTIONE.<br>PROTEJA.</span></div>
+        <span class="cover-coordinate mono" aria-hidden="true">MSD / BR<br>VERSÃO 4.0</span>
+      </div>
+      <div class="cover-bottom"><p>Você realmente sabe<br>se proteger na internet?</p><div class="cover-actions"><button class="button" data-action="start">Iniciar apresentação <span>↗</span></button><a class="text-button" href="#manual">Explorar manual <span>↓</span></a></div></div>
+      <div class="cover-foot mono"><span>UMA EXPERIÊNCIA PARA DECIDIR JUNTOS</span><span>06 MÓDULOS / 01 MISSÃO COLETIVA</span></div>
+    </section>
+    <div class="manual-intro" id="manual"><span class="mono acid">O MANUAL / ÍNDICE DE CAMPO</span><h2>Menos automático.<br>Mais consciente.</h2><p>Explore as atividades ou conduza a turma em modo apresentação. Tudo funciona neste computador; ninguém precisa usar o celular.</p><nav id="manual-index" aria-label="Capítulos do manual"></nav><p class="storage-note" id="storage-note">No manual, o progresso é individual. Na apresentação, é coletivo. Ambos ficam apenas neste navegador.</p></div>
+    <div id="chapters"></div>
+  </main>
+  <footer class="site-footer mono"><a href="#inicio">↑ Voltar ao início</a><span>MSD / CONEXÃO CONSCIENTE. FUTURO SEGURO.</span><button class="text-button" data-action="reset-all">Reiniciar progresso individual</button></footer>
+  <div class="presentation-bar" hidden><span class="mono" id="scene-position"></span><div class="presentation-track"><div id="presentation-progress"></div></div><button class="text-button" data-action="prev" aria-label="Capítulo anterior">←</button><button class="text-button" data-action="next" aria-label="Próximo capítulo">→</button><button class="text-button" data-action="panel" aria-controls="presenter-panel" aria-expanded="false">Conduzir ☰</button><button class="text-button" data-action="exit">Sair <span class="key">Esc</span></button></div>
+  <aside id="presenter-panel" class="presenter-panel" hidden aria-label="Ferramentas do apresentador"><div class="panel-top"><span class="mono acid">MESA DO APRESENTADOR</span><button class="text-button" data-action="panel" aria-label="Fechar painel">×</button></div><label class="mono" for="chapter-select">Ir para o capítulo</label><select id="chapter-select"></select><div class="panel-controls"><button data-action="prev">← Voltar</button><button data-action="next">Avançar →</button><button data-action="reveal">Revelar / continuar atividade</button><button data-action="votes">Registrar votação</button><button data-action="reset-activity">Reiniciar atividade</button><button data-action="fullscreen">Alternar tela cheia</button><button data-action="reset-all">Reiniciar apresentação</button></div><p class="mono">TEMPO DECORRIDO <output id="elapsed">00:00</output></p><details><summary>Sugestão de fala</summary><p id="speaker-note"></p></details><p class="shortcut-note">← → capítulos · Espaço avançar<br>Esc sair · As atividades têm controles próprios.</p></aside>
+  <dialog id="confirm-dialog" aria-labelledby="confirm-title"><h2 id="confirm-title">Começar de novo?</h2><p id="confirm-message"></p><div class="actions"><button class="button secondary" id="cancel-reset">Cancelar</button><button class="button" id="confirm-reset">Sim, reiniciar</button></div></dialog>
+  <div id="announcer" class="sr-only" role="status" aria-live="polite"></div>
+  <noscript><p class="noscript">Ative o JavaScript para usar as atividades e a apresentação deste manual.</p></noscript>
+</body>
+</html>
