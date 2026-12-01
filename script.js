@@ -1,195 +1,115 @@
-/* Manual de Sobrevivência Digital · edição 04. Sem dependências ou serviços externos. */
+/* Manual de Sobrevivência Digital: demonstrações fictícias, sem coleta de dados. */
 (() => {
   'use strict';
-  const $ = (s, root = document) => root.querySelector(s);
-  const $$ = (s, root = document) => [...root.querySelectorAll(s)];
-  const escape = value => String(value).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-  const chapters = [
-    ['diagnostico','00','Antes de começar','Vamos levantar as mãos?','Um diagnóstico coletivo, sem nomes, senhas ou identificação. É permitido não responder.','Deixe claro que ninguém precisa contar uma experiência pessoal. Registre apenas o que a turma desejar compartilhar.'],
-    ['privacidade','01','Privacidade','O que seu perfil entrega?','Um perfil fictício. Quatro pistas públicas. Toque nas informações e investigue com a turma.','Pergunte: combinadas, o que essas informações revelam? Privacidade também é controlar quem vê cada publicação.'],
-    ['protocolos','01','Privacidade / práticas','Antes de publicar, pense.','Selecione as práticas discutidas. Esse registro representa aprendizado, não proteção real.','Destaque que uma informação publicada pode ser copiada mesmo depois de apagada. Revise as permissões dos aplicativos.'],
-    ['seguranca','02','Segurança digital','Parece urgente. É confiável?','Investigue mensagens fictícias. Nenhum endereço desta simulação é clicável.','A urgência tenta impedir a verificação. Procure o serviço em um canal oficial, sem seguir o endereço recebido.'],
-    ['blindagem','02','Segurança / práticas','Sua próxima camada de cuidado.','Conversem sobre as práticas e registrem os compromissos de aprendizado.','Não peça exemplos de senhas reais. Senhas longas e diferentes e autenticação em duas etapas ajudam a proteger contas.'],
-    ['redes','03','Redes sociais','Compartilharia ou verificaria?','Uma publicação pode parecer convincente e ainda esconder o contexto. Decidam antes de revelar.','Pergunte o que está faltando: fonte, data, contexto ou autorização? Curtidas não definem valor pessoal nem comprovam uma notícia.'],
-    ['convivencia','04','Convivência digital','Do outro lado, uma pessoa.','Acompanhe uma conversa fictícia de um grupo escolar. Revele uma mensagem por vez.','Promova empatia sem pedir relatos pessoais. Apoiar, denunciar e buscar uma pessoa de confiança são caminhos possíveis.'],
-    ['saude','05','Saúde física e mental','Que espaço a tela ocupa?','Escolha hábitos de cuidado e veja uma rotina com mais possibilidades de equilíbrio.','Não existe uma rotina única para todos. Conversem sobre contexto, necessidades, descanso e atividades importantes. Não é um diagnóstico.'],
-    ['direitos','06','Direitos e deveres','Tribunal Digital.','Discutam os direitos e as responsabilidades. Aqui, o objetivo é compreender, não julgar pessoas.','Os casos são fictícios. A imagem, a dignidade e os direitos autorais também envolvem outras normas, além das duas referências listadas.'],
-    ['missao','07','Desafio coletivo','Missão Sobrevivência Digital.','Sete situações. Uma decisão de cada vez. Conversem, registrem e só então revelem a explicação.','A pontuação é uma oportunidade de revisão. Uma escolha pode ser alterada; ao alterar, a explicação precisa ser revelada novamente.'],
-    ['relatorio','08','Debrief / aprendizados','O que levamos daqui?','Cada escolha abre uma conversa. Revisitar uma decisão também é aprender.','Convide a turma a escolher uma prática para levar à rotina. Encerre sem comparar estudantes ou expor ninguém.']
-  ];
-  const practices = {
-    privacy: [
-      ['Evite compartilhar dados pessoais','Endereço, telefone, localização em tempo real, documentos e rotina.'],
-      ['Configure a privacidade das contas','Controle quem visualiza publicações e fotos. Revise as permissões de acesso dos aplicativos.'],
-      ['Pense antes de postar','Informações podem ser copiadas e compartilhadas, mesmo se você apagar depois.']
-    ],
-    security: [
-      ['Utilize senhas fortes','Prefira senhas longas e diferentes para cada conta. Um gerenciador confiável pode ajudar; nunca informe senhas nesta atividade.'],
-      ['Cuidado com links suspeitos','Desconfie de mensagens que prometem prêmios ou pedem dados. Verifique a origem por canais oficiais.'],
-      ['Ative a autenticação em duas etapas','Adicione uma camada de proteção e não compartilhe códigos de acesso.']
-    ],
-    health: [
-      ['Faça pausas regulares','Interrompa o uso contínuo de telas.'],
-      ['Respeite seu descanso','Evite usar telas durante todo o período de descanso.'],
-      ['Cuide da postura e iluminação','Use aparelhos em ambientes bem iluminados e procure uma posição confortável.'],
-      ['Reserve momentos fora das telas','Atividades físicas, lazer e convivência presencial também fazem parte da rotina.'],
-      ['Proteja seu sono','Evite que redes sociais prejudiquem o sono ou as atividades diárias.']
-    ]
+  const $=(s,root=document)=>root.querySelector(s);
+  const $$=(s,root=document)=>[...root.querySelectorAll(s)];
+  const scenes=$$('[data-scene]');
+  let current=0,presenting=false,wasFullscreen=false,requestedFullscreenExit=false,noticeTimer;
+  const clues={
+    sender:['Remetente desconhecido','Um nome conhecido ou uma foto de perfil não confirmam a identidade. Procure o serviço por um contato que você já conhece.'],
+    urgency:['Pressão para agir rápido','Prazos muito curtos tentam impedir a verificação. Pare e confira a origem antes de fazer qualquer coisa.'],
+    data:['Pedido de senha e código','Não envie senhas ou códigos de acesso. Esses dados podem permitir que outra pessoa entre na sua conta.'],
+    link:['Endereço suspeito','O endereço é fictício. Em uma mensagem real, confira a origem sem seguir o link: abra o aplicativo ou site oficial por conta própria.']
   };
-  const profile = [
-    ['“Saindo de casa agora. Localização ao vivo ativada.”','Localização em tempo real','Publicar onde você está permite acompanhar deslocamentos. Compartilhe depois, com pessoas escolhidas.'],
-    ['“Moro na Rua Exemplo, nº 00 — casa azul.”','Endereço e dados pessoais','Endereço, telefone e documentos não precisam estar no perfil público. Revise também permissões e público das postagens.'],
-    ['“Todo dia, treino às 18h no mesmo lugar.”','Rotina previsível','Horários e locais recorrentes revelam padrões. Pense no conjunto de informações antes de publicar.'],
-    ['“Foto da turma: marquei todo mundo sem perguntar.”','Imagem de outras pessoas','Peça autorização antes de publicar fotos, vídeos ou conversas. Perfil privado também exige respeito ao consentimento.']
-  ];
-  const diagnostic = ['Você utiliza a mesma senha em diferentes contas?','Você já compartilhou uma notícia sem verificar se era verdadeira?','Você sabe identificar uma tentativa de golpe?','Você costuma verificar as permissões dos aplicativos?'];
-  const scams = [
-    {from:'Central de prêmios / remetente desconhecido',body:'Você ganhou um aparelho! Resgate em 5 minutos ou perderá a promoção.',link:'premio-imediato.invalid/resgate',q:'Qual sinal merece atenção?',options:['A promessa de prêmio e a pressão para agir rápido.','O uso de uma mensagem curta.','A presença de pontuação.'],correct:0,explanation:'Prêmio inesperado, urgência e endereço desconhecido são sinais de alerta. Não acesse o link; confira a promoção por um canal oficial.'},
-    {from:'Loja Exemplo / promoção não solicitada',body:'Oferta exclusiva: preço quase zero! Pague uma taxa para liberar seu presente.',link:'oferta-exemplo.invalid/taxa',q:'Como investigar essa oferta?',options:['Pagar a taxa para testar.','Abrir o aplicativo ou site oficial por conta própria.','Repassar a oferta sem conferir.'],correct:1,explanation:'Uma falsa promoção pode cobrar uma taxa ou coletar dados. Procure a empresa por um canal conhecido e confira as condições.'},
-    {from:'Suporte fictício / contato não verificado',body:'Sua conta será bloqueada. Envie sua senha e o código de verificação para confirmarmos seu acesso.',link:'validar-conta.invalid/confirmar',q:'O que não deve ser enviado?',options:['Uma pergunta sobre a origem do contato.','Uma mensagem recusando o pedido.','Senha e códigos de autenticação.'],correct:2,explanation:'Não forneça senhas ou códigos de acesso. Pedidos inesperados assim podem tentar tomar sua conta. Verifique o suporte no serviço oficial.'},
-    {from:'Contato novo / identidade não confirmada',body:'Oi! Troquei de número. Preciso que você faça um pagamento agora; depois explico.',link:'',q:'Antes de acreditar, a turma recomenda…',options:['Conferir a identidade por outro canal já conhecido.','Confiar na foto do perfil.','Agir rápido porque parece uma emergência.'],correct:0,explanation:'Fotos e nomes podem ser copiados. Confirme a identidade por um contato que você já conhecia e procure uma pessoa de confiança se precisar de ajuda.'}
-  ];
-  const feeds = [
-    {handle:'@alerta_exemplo · sem fonte',art:'URGENTE!',body:'“As aulas foram canceladas amanhã!” A imagem circula sem data, fonte ou comunicado da escola.',q:'Compartilharia ou verificaria?',options:['Compartilharia agora.','Verificaria o canal oficial da escola.'],correct:1,explanation:'Uma imagem pode ser antiga ou estar fora de contexto. Confira data, fonte e o comunicado oficial antes de repassar.'},
-    {handle:'@perfil_ficticio · foto da turma',art:'TODO MUNDO?',body:'“Foto de todos no passeio! Vou postar e marcar a turma inteira sem perguntar.”',q:'Qual decisão respeita as pessoas?',options:['Compartilhar porque a foto ficou boa.','Verificar a autorização das pessoas retratadas.'],correct:1,explanation:'Evite exposição alheia. Peça autorização antes de publicar ou marcar pessoas, mesmo em um perfil privado.'},
-    {handle:'@vida_editada · publicação fictícia',art:'100% PERFEITO',body:'“Minha vida é perfeita o tempo todo.” Uma sequência de imagens selecionadas recebe muitas curtidas.',q:'Antes de se comparar, a turma…',options:['Conclui que curtidas definem o valor de uma pessoa.','Lembra que o feed mostra apenas uma parte da vida.'],correct:1,explanation:'Imagens podem ser selecionadas e editadas. Não compare toda a sua vida com um recorte; curtidas não definem seu valor pessoal.'},
-    {handle:'@cultura_exemplo · fonte identificada',art:'FONTE + CONTEXTO',body:'Um convite para a feira cultural traz data, local e a página oficial. As pessoas da foto autorizaram a publicação.',q:'Depois de conferir esses elementos, você…',options:['Compartilharia com o contexto e a fonte.','Descartaria sem considerar as evidências.'],correct:0,explanation:'Verificar não significa desconfiar de tudo para sempre. Fonte, data, contexto e consentimento permitem um compartilhamento mais responsável.'}
-  ];
-  const chat = [
-    ['Lia','Gente, posso mandar uma foto dos bastidores do trabalho?'],
-    ['Rui','Acho melhor perguntar para quem aparece primeiro.'],
-    ['Dani','Já mandaram em outro grupo sem perguntar…'],
-    ['Lia','Uma pessoa pediu para apagar. Não quer a foto circulando.'],
-    ['Rui','Estão insistindo em fazer brincadeiras com a imagem.']
-  ];
-  const coexist = {q:'O que você faria nessa situação?',options:['Repassaria a foto para mais grupos.','Apoiaria a pessoa, pediria para parar e buscaria ajuda.','Trataria a insistência como algo sem importância.'],correct:1,explanation:'Consentimento importa. Não repasse a imagem, acolha quem foi exposto e peça para interromper a circulação. Em situações de cyberbullying, denuncie na plataforma e procure a escola ou uma pessoa de confiança. Respeite opiniões diferentes e pense antes de comentar.'};
-  const cases = [
-    {title:'Uma foto fora de contexto',body:'Uma pessoa publica a foto de um colega sem autorização. Ele pede que ela seja removida.',q:'Que cuidado deve orientar a resposta?',options:['Respeitar a imagem, a privacidade e o pedido de remoção.','Manter porque já foi publicada.','Repassar para outras pessoas decidirem.'],correct:0,explanation:'Peça autorização antes de publicar imagens de outra pessoa. Escute o pedido e interrompa a exposição. A imagem e a privacidade merecem cuidado em qualquer perfil.'},
-    {title:'A notícia que ninguém conferiu',body:'Um boato sobre a escola é repassado como verdade, sem fonte ou contexto.',q:'Qual responsabilidade está envolvida?',options:['Compartilhar primeiro, conferir depois.','Verificar e corrigir a informação, evitando ampliar o boato.','Considerar as curtidas como prova.'],correct:1,explanation:'Quem divulga informações precisa considerar os efeitos do compartilhamento. Confira a fonte e o contexto; se repassou algo falso, corrija sem ampliar a desinformação.'},
-    {title:'Não é só uma brincadeira',body:'Mensagens repetidas expõem um colega no grupo, mesmo depois de ele pedir que parem.',q:'Qual direito precisa ser respeitado?',options:['Um suposto direito de continuar expondo alguém.','A obrigação de permanecer no grupo.','A dignidade e o respeito, com apoio e interrupção das agressões.'],correct:2,explanation:'Não incentive agressões. Apoie quem foi alvo, denuncie e procure uma pessoa de confiança ou a escola. Liberdade de expressão envolve responsabilidade e respeito a outras pessoas.'},
-    {title:'O trabalho tem uma imagem',body:'A turma quer usar em um trabalho uma ilustração encontrada na internet.',q:'Como respeitar os direitos autorais?',options:['Identificar a fonte e verificar licença ou autorização de uso.','Retirar o nome do autor.','Supor que tudo na internet é livre.'],correct:0,explanation:'Identifique fontes e respeite licenças e autorizações. Citar o autor não substitui automaticamente uma permissão de uso quando ela é necessária.'},
-    {title:'Um formulário pede demais',body:'Um serviço pede endereço, documentos e senha de outra conta sem explicar a finalidade. Há ainda um aviso de acesso desconhecido ao perfil.',q:'Qual atitude protege os dados pessoais?',options:['Enviar tudo para terminar rápido.','Questionar a finalidade, proteger credenciais e revisar acessos.','Compartilhar o formulário sem verificar.'],correct:1,explanation:'Revise permissões e acessos e não forneça credenciais. Procure o canal oficial para comunicar uma tentativa suspeita. A LGPD trata da proteção de dados pessoais e de direitos relacionados à privacidade e à liberdade.'}
-  ];
-  const mission = [
-    {topic:'Segurança digital',q:'Um link promete um prêmio e exige seus dados em cinco minutos. O que a turma faz?',options:['Abre o link para conferir.','Verifica a origem por um canal oficial, sem clicar.','Envia os dados para garantir o prêmio.'],correct:1,explanation:'Links desconhecidos e urgência podem fazer parte de um golpe. Busque a origem por canais oficiais.'},
-    {topic:'Redes sociais',q:'Uma notícia alarmante aparece no grupo da turma sem fonte. Como agir?',options:['Compartilhar imediatamente.','Confiar porque recebeu muitas curtidas.','Conferir fontes confiáveis, data e contexto.'],correct:2,explanation:'Popularidade não comprova veracidade. Uma pausa para verificar evita ampliar boatos.'},
-    {topic:'Convivência digital',q:'Um colega vira alvo de mensagens repetidas que o expõem. Qual atitude ajuda?',options:['Não participar, apoiar o colega e procurar ajuda ou denunciar.','Repassar as mensagens.','Incentivar a exposição.'],correct:0,explanation:'Apoiar a pessoa e buscar ajuda contribui para combater o cyberbullying. Não reproduza a exposição.'},
-    {topic:'Privacidade',q:'Você quer publicar uma foto de um amigo. Qual é o próximo passo?',options:['Publicar sem perguntar.','Pedir autorização antes de publicar.','Publicar porque seu perfil é privado.'],correct:1,explanation:'Mesmo em perfis privados, respeite a imagem e a privacidade das pessoas. Consentimento vem antes da postagem.'},
-    {topic:'Proteção de contas',q:'Um contato se apresenta como suporte e pede sua senha e seu código de acesso.',options:['Enviar apenas o código.','Enviar a senha em mensagem privada.','Não enviar nenhum deles e verificar o suporte no canal oficial.'],correct:2,explanation:'Senhas e códigos de autenticação não devem ser compartilhados. Use senhas longas e diferentes e ative a autenticação em duas etapas.'},
-    {topic:'Saúde digital',q:'Notificações estão interrompendo estudos e descanso. Que mudança pode ajudar?',options:['Silenciar notificações em momentos escolhidos e reservar pausas e descanso.','Ignorar o próprio cansaço.','Comparar sua rotina com um limite único para todas as pessoas.'],correct:0,explanation:'Ajuste a tecnologia às suas necessidades: pausas, sono, postura e momentos fora das telas. Observe o contexto, sem uma regra única de tempo para todos.'},
-    {topic:'Direitos e deveres',q:'Uma imagem encontrada na internet combina com o trabalho da turma. Como usar com responsabilidade?',options:['Apagar a assinatura do autor.','Conferir licença ou autorização e identificar a fonte.','Supor que estar online permite qualquer uso.'],correct:1,explanation:'Respeite direitos autorais, licenças e autorizações. Identificar a fonte é necessário, mas não substitui automaticamente a permissão.'}
-  ];
-  const defaults = () => ({version:4,scene:0,checks:{},profile:[],pages:{},answers:{},revealed:{},votes:{},charts:{},chat:0,elapsed:0});
-  function read(mode) {
-    try {
-      const raw = JSON.parse(localStorage.getItem('msd-v4-'+mode));
-      if (!raw || raw.version !== 4) return defaults();
-      const clean = defaults();
-      for (const key of ['checks','pages','answers','revealed','votes','charts']) if (raw[key] && typeof raw[key] === 'object' && !Array.isArray(raw[key])) clean[key]=raw[key];
-      if (Array.isArray(raw.profile)) clean.profile=raw.profile.filter(i=>Number.isInteger(i)&&i>=0&&i<4);
-      clean.scene=Number.isInteger(raw.scene)?Math.max(0,Math.min(chapters.length-1,raw.scene)):0;
-      clean.chat=Number.isInteger(raw.chat)?Math.max(0,Math.min(5,raw.chat)):0;
-      clean.elapsed=Number.isFinite(raw.elapsed)?Math.max(0,raw.elapsed):0;
-      return clean;
-    } catch { return defaults(); }
-  }
-  let mode='individual', states={individual:read('individual'),collective:read('collective')};
-  let scene=0, panelOpen=false, resetCallback=null, focusOrigin=null;
-  const state=()=>states[mode];
-  function announce(message){$('#announcer').textContent=message;}
-  function save(){try{localStorage.setItem('msd-v4-'+mode,JSON.stringify(state()));}catch{announce('O navegador não permitiu salvar. As atividades continuam disponíveis nesta sessão.');$('#storage-note').textContent='Armazenamento indisponível: o progresso fica apenas nesta sessão.';}}
-  function page(key,max){return Math.max(0,Math.min(max-1,Number(state().pages[key])||0));}
-  function checked(group){return practices[group].filter((_,i)=>state().checks[group+i]).length;}
-  function checklist(group){return `<div class="checklist">${practices[group].map(([title,desc],i)=>`<label class="check"><input type="checkbox" data-check="${group+i}" ${state().checks[group+i]?'checked':''}><span><strong>${title}</strong><span>${desc}</span></span></label>`).join('')}</div>`;}
-  function pager(key,p,total){return `<div class="pager"><button data-page="${key}" data-delta="-1" aria-label="Situação anterior" ${p===0?'disabled':''}>←</button><span>${String(p+1).padStart(2,'0')} / ${String(total).padStart(2,'0')}</span><button data-page="${key}" data-delta="1" aria-label="Próxima situação" ${p===total-1?'disabled':''}>→</button></div>`;}
-  const countValue = value => value === '' || value == null ? '' : Math.min(9999,Math.max(0,Math.floor(Number(value)||0)));
-  function votes(id,options){const v=state().votes[id]||[];return `<details class="vote-box" data-vote-box="${id}"><summary>Registrar votos por mãos levantadas (opcional)</summary><div class="vote-fields">${options.map((label,i)=>`<label class="vote-row"><span>${String.fromCharCode(65+i)} / ${escape(label)}</span><input type="number" min="0" max="9999" step="1" inputmode="numeric" data-vote="${id}" data-option="${i}" value="${countValue(v[i])}" aria-label="Votos: ${escape(label)}"></label>`).join('')}</div><button class="button secondary" data-chart="${id}">Exibir resultados registrados</button><div data-chart-output="${id}">${state().charts[id]?chart(id,options):''}</div></details>`;}
-  function chart(id,options){const v=state().votes[id]||[],total=options.reduce((sum,_,i)=>sum+(Number(countValue(v[i]))||0),0);return `<div class="vote-chart" role="img" aria-label="Resultados da votação: ${total} votos registrados">${options.map((_,i)=>{const n=Number(countValue(v[i]))||0,p=total?Math.round(n/total*100):0;return `<div><div class="vote-label"><span>Alternativa ${String.fromCharCode(65+i)}</span><span>${n} voto(s) · ${p}%</span></div><div class="vote-track"><div class="vote-bar" style="width:${p}%"></div></div></div>`;}).join('')}</div><p class="vote-total">${total?total+' votos registrados manualmente.':'Nenhum voto registrado. As quantidades começam vazias.'}</p>`;}
-  function feedback(id,data){const answer=state().answers[id];return state().revealed[id]?`<div class="feedback" role="status"><strong>${data.correct===undefined?'REGISTRO COLETIVO':answer===data.correct?'BOA DECISÃO / ENTENDA O PORQUÊ':'VAMOS REVISAR / UMA OPORTUNIDADE DE APRENDER'}</strong>${escape(data.explanation)}</div>`:'';}
-  function decision(id,data,separateFeedback=false){const answer=state().answers[id],revealed=!!state().revealed[id];return `<div class="decision" data-decision="${id}"><h3 class="prompt">${escape(data.q)}</h3><div class="options">${data.options.map((o,i)=>`<button class="option ${answer===i?'selected':''} ${revealed&&data.correct===i?'correct':''}" style="--i:${i}" data-answer="${id}" data-option="${i}" aria-pressed="${answer===i}"><span class="letter">${String.fromCharCode(65+i)}</span><span>${escape(o)}</span></button>`).join('')}</div><div class="actions"><button class="button" data-reveal="${id}" ${answer===undefined?'disabled':''}>${revealed?'Resposta revelada ✓':'Revelar explicação'}</button><span class="mono muted">${revealed?'Pode revisar a escolha.':'Discutam antes de revelar.'}</span></div>${separateFeedback?'':feedback(id,data)}${votes(id,data.options)}</div>`;}
-  function meter(group){const n=checked(group),total=practices[group].length,p=Math.round(n/total*100);return `<aside class="meter-art"><span class="mono">BLINDAGEM DIGITAL / APRENDIZADO</span><div class="meter-value">${p}<span style="font-size:.4em">%</span></div><div class="meter-track" role="progressbar" aria-label="Progresso educativo de blindagem" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${p}"><div class="meter-fill" style="width:${p}%"></div></div><p>${n} de ${total} práticas selecionadas nesta seção.<br>Representa progresso educativo.<br>Não mede sua segurança real.</p></aside>`;}
-  function activity(key){
-    if(key==='diagnostico'){const p=page(key,4);return `<div class="activity-layout"><div><div class="activity-meta"><span>DIAGNÓSTICO COLETIVO</span><span>SEM RESPOSTA CERTA</span></div>${decision('diag'+p,{q:diagnostic[p],options:['Sim','Não','Não sei / prefiro não responder'],explanation:'Este registro é um ponto de partida para a conversa, sem pontuação ou julgamento. Ninguém precisa se identificar; o objetivo é reconhecer práticas e aprender em conjunto.'},true)}${pager(key,p,4)}</div><aside class="diagnosis-art"><div class="big-question" aria-hidden="true">?</div><p>Levante a mão.<br>Escute a turma.<br>Comece a conversa.</p><span class="annotation">Registre uma alternativa coletiva ou a contagem de cada opção. Sem nomes.</span>${feedback('diag'+p,{explanation:'Este registro é um ponto de partida para a conversa, sem pontuação ou julgamento. Ninguém precisa se identificar; o objetivo é reconhecer práticas e aprender em conjunto.'})}</aside></div>`;}
-    if(key==='privacidade'){const p=state().pages.profile;return `<div class="activity-layout"><div class="profile"><span class="profile-tag">PERFIL FICTÍCIO / VISÍVEL PARA TODOS</span><div class="profile-top"><div class="avatar" aria-hidden="true">A.</div><div><h3>Alex Exemplo</h3><span class="mono">@alex_ficticio · perfil público</span></div></div>${profile.map((item,i)=>`<button class="profile-item" data-profile="${i}" aria-pressed="${state().profile.includes(i)}">${escape(item[0])}</button>`).join('')}</div><div class="clue-copy"><div class="activity-meta"><span>INVESTIGAÇÃO DE PRIVACIDADE</span><span>${state().profile.length}/4 PISTAS</span></div>${profile[p]?`<h3>${profile[p][1]}</h3><div class="feedback">${profile[p][2]}</div>`:'<p class="clue-empty">O que você evitaria deixar público?<br>Selecione uma pista no perfil.</p>'}<p class="annotation">Todas as pessoas, locais e informações desta simulação são inventados.</p></div></div>`;}
-    if(key==='protocolos'||key==='blindagem')return `<div class="activity-layout">${checklist(key==='protocolos'?'privacy':'security')}${meter(key==='protocolos'?'privacy':'security')}</div>`;
-    if(key==='seguranca'){const p=page(key,scams.length),s=scams[p];return `<div class="activity-layout"><div><div class="security-art"><div class="activity-meta"><span>MENSAGEM RECEBIDA</span><span>SIMULAÇÃO</span></div><p class="message-sender">${s.from}</p><p class="message-body">${s.body}</p>${s.link?`<span class="fake-link">${s.link}</span>`:''}<p class="warning-stamp">ENDEREÇO FICTÍCIO / NENHUMA AÇÃO EXTERNA</p></div>${pager(key,p,scams.length)}</div>${decision('scam'+p,s)}</div>`;}
-    if(key==='redes'){const p=page(key,feeds.length),f=feeds[p];return `<div class="activity-layout"><div><article class="feed-post"><p class="feed-handle">${f.handle}</p><div class="feed-art" aria-hidden="true">${f.art}</div><p class="message-body">${f.body}</p><p class="annotation">Publicação fictícia para discussão.</p></article>${pager(key,p,feeds.length)}</div>${decision('feed'+p,f)}</div>`;}
-    if(key==='convivencia')return `<div class="activity-layout"><div><div class="activity-meta"><span>GRUPO / TRABALHO DA TURMA</span><span>CONVERSA FICTÍCIA</span></div><div class="chat">${state().chat?chat.slice(0,state().chat).map(([name,text])=>`<p class="chat-message"><small>${name}</small>${text}</p>`).join(''):'<p class="chat-empty">Uma conversa começa aqui…</p>'}</div><div class="chat-controls"><button class="button secondary" data-action="chat" ${state().chat===5?'disabled':''}>${state().chat===5?'Conversa pausada para discussão':'Revelar próxima mensagem →'}</button></div></div><div>${state().chat===5?decision('coexist',coexist):'<p class="clue-empty">Antes de decidir,<br>acompanhe a conversa.</p><p class="annotation">O apresentador controla o ritmo de cada mensagem.</p>'}</div></div>`;
-    if(key==='saude'){const labels=['Estudos','Descanso','Ambiente','Convivência','Sono'],before=['Notificações sem pausa','Descanso sempre interrompido','Postura e luz esquecidas','Lazer só na tela','Feed atravessa a hora de dormir'],after=['Pausas entre atividades','Tempo de descanso protegido','Postura confortável e boa luz','Movimento, lazer e encontros','Sono preservado na rotina'];return `<div class="activity-layout">${checklist('health')}<aside><div class="activity-meta"><span>UMA ROTINA POSSÍVEL</span><span>SEM REGRA ÚNICA</span></div><div class="health-routine">${labels.map((l,i)=>`<div class="routine-row ${state().checks['health'+i]?'balanced':''}"><span>${l}</span><span>${state().checks['health'+i]?after[i]:before[i]}</span></div>`).join('')}</div><div class="health-count">${checked('health')} / 5</div><p class="annotation">Hábitos de cuidado selecionados. Uma ilustração de escolhas, sem diagnóstico ou limite universal de tempo de tela.</p></aside></div>`;}
-    if(key==='direitos'){const p=page(key,cases.length),c=cases[p];return `<div class="activity-layout"><div><article class="case-file"><span class="eyebrow">CASO FICTÍCIO / ${String(p+1).padStart(2,'0')}</span><h3>${c.title}</h3><p>${c.body}</p></article>${pager(key,p,cases.length)}<div class="law-links"><span>REFERÊNCIAS OFICIAIS / BRASIL</span><a href="https://www.planalto.gov.br/ccivil_03/_ato2011-2014/2014/lei/l12965.htm" target="_blank" rel="noopener noreferrer">Marco Civil da Internet · Lei nº 12.965/2014 ↗</a><a href="https://www.planalto.gov.br/ccivil_03/_ato2015-2018/2018/lei/l13709.htm" target="_blank" rel="noopener noreferrer">LGPD · Lei nº 13.709/2018 ↗</a><span>O Marco Civil estabelece princípios, direitos e deveres para o uso da internet. A LGPD disciplina o tratamento de dados pessoais. Outros direitos abordados também são regulados por outras normas. Links requerem conexão.</span></div></div>${decision('case'+p,c)}</div>`;}
-    if(key==='missao'){const p=page(key,mission.length),done=completed();return `<div class="activity-layout"><div><div class="mission-banner">DECIDAM JUNTOS / SITUAÇÃO ${p+1} DE ${mission.length}</div>${decision('mission'+p,mission[p],true)}${pager(key,p,mission.length)}<div class="actions"><button class="button secondary" data-action="report">Ver relatório ${done}/${mission.length} →</button><button class="text-button" data-action="reset-mission">Refazer desafio</button></div></div><aside class="mission-sidebar"><div class="mono muted">PONTUAÇÃO ${mode==='collective'?'COLETIVA':'INDIVIDUAL'}</div><div class="mission-score">${score()}<span style="font-size:.3em"> / 7</span></div><p class="annotation">${done} de 7 respostas reveladas.<br>Acertos contabilizados após a revelação.</p><div class="meter-track" role="progressbar" aria-label="Progresso do desafio" aria-valuemin="0" aria-valuemax="7" aria-valuenow="${done}"><div class="meter-fill" style="width:${done/7*100}%;background:var(--acid)"></div></div><p class="annotation">Revisar uma escolha atualiza o resultado. Não há comparação entre pessoas.</p>${feedback('mission'+p,mission[p])}</aside></div>`;}
-    if(key==='relatorio'){const n=completed();return `<div class="activity-layout"><div><div class="mono acid">${n===7?'MISSÃO CONCLUÍDA':'RELATÓRIO PARCIAL'} / ${n} DE 7 REVELADAS</div><div class="mission-score">${score()}<span style="font-size:.3em"> / 7</span></div><p class="muted">${n===7?'Conhecimento cresce quando a gente conversa e revisa.':'As situações ainda não reveladas não contam como erros.'}</p><div class="report-learning"><span>Verificar antes de compartilhar</span><span>Proteger dados e contas</span><span>Respeitar pessoas e direitos</span><span>Cuidar do próprio bem-estar</span></div><div class="actions"><button class="button" data-action="review-mission">${n===7?'Revisar escolhas':'Continuar desafio'} →</button><button class="button secondary" data-action="reset-mission">Refazer desafio</button></div></div><blockquote class="report-quote">“A internet não precisa ser um lugar perigoso. Nossas escolhas ajudam a torná-la mais segura.”</blockquote></div><div class="report-list">${mission.map((m,i)=>{const a=state().answers['mission'+i],r=state().revealed['mission'+i];return `<details class="review-row"><summary><span>0${i+1} / ${m.topic}</span><span class="mono ${r?'acid':'muted'}">${r?(a===m.correct?'REVISADA ✓':'REVER'):'PENDENTE'}</span></summary><p>${m.q}</p><p>Escolha registrada: ${a===undefined?'nenhuma':escape(m.options[a])}</p>${r?`<p>${m.explanation}</p>`:''}<button class="text-button" data-review="${i}">Abrir situação →</button></details>`;}).join('')}</div>`;}
-    return '';
-  }
-  function completed(){return mission.filter((_,i)=>state().revealed['mission'+i]).length;}
-  function score(){return mission.filter((m,i)=>state().revealed['mission'+i]&&state().answers['mission'+i]===m.correct).length;}
-  function chapterHTML(c,i){return `<section class="chapter ${scene===i?'active':''}" id="${c[0]}" aria-labelledby="title-${c[0]}"><header class="chapter-head"><div><span class="eyebrow">${c[1]} / ${c[2]}</span><h2 id="title-${c[0]}" tabindex="-1">${c[3]}</h2><p class="chapter-deck">${c[4]}</p></div><span class="section-no" aria-hidden="true">${c[1]}</span></header><div class="activity" data-activity="${c[0]}">${activity(c[0])}</div></section>`;}
-  function render(){ $('#chapters').innerHTML=chapters.map(chapterHTML).join(''); syncChrome(); }
-  function updateActivity(key){const el=$(`[data-activity="${key}"]`);if(el)el.innerHTML=activity(key);}
-  function syncChrome(){
-    $('.presentation-bar').hidden=mode!=='collective';
-    $('#presenter-panel').hidden=mode!=='collective'||!panelOpen;
-    $('[data-action="panel"]').setAttribute('aria-expanded',String(panelOpen));
-    $('#chapter-select').value=String(scene);
-    $('#scene-position').textContent=String(scene+1).padStart(2,'0')+' / '+chapters.length;
-    $('#presentation-progress').style.width=(scene+1)/chapters.length*100+'%';
-    $('#speaker-note').textContent=chapters[scene][5];
-    $$('.presentation-bar [data-action="prev"],#presenter-panel [data-action="prev"]').forEach(b=>b.disabled=scene===0);
-    $$('.presentation-bar [data-action="next"],#presenter-panel [data-action="next"]').forEach(b=>b.disabled=scene===chapters.length-1);
-    $('.site-footer [data-action="reset-all"]').textContent='Reiniciar progresso individual';
-  }
-  function go(i,focus=true){scene=Math.max(0,Math.min(chapters.length-1,i));state().scene=scene;save();$$('.chapter').forEach((el,j)=>el.classList.toggle('active',j===scene));syncChrome();if(mode==='collective'){const el=$('#'+chapters[scene][0]);el.scrollTop=0;if(focus&&!panelOpen)$('h2',el).focus({preventScroll:true});}else $('#'+chapters[scene][0]).scrollIntoView({behavior:'instant'});}
-  function start(){mode='collective';scene=state().scene;panelOpen=false;document.body.classList.add('presenting');render();go(scene);announce('Modo apresentação. Use as setas para navegar e Escape para sair.');}
-  async function exit(){if(mode!=='collective')return;const key=chapters[scene][0];save();mode='individual';panelOpen=false;document.body.classList.remove('presenting');render();if(document.fullscreenElement){try{await document.exitFullscreen();}catch{}}$('#'+key).scrollIntoView({behavior:'instant'});$('#title-'+key).focus({preventScroll:true});}
-  let requestedFullscreenExit=false;
-  async function fullscreen(){try{if(document.fullscreenElement){requestedFullscreenExit=true;await document.exitFullscreen();}else if(document.documentElement.requestFullscreen)await document.documentElement.requestFullscreen();else throw Error('unavailable');}catch{requestedFullscreenExit=false;announce('Tela cheia indisponível. Use a opção de tela cheia do navegador.');}}
-  function askReset(message,callback){focusOrigin=document.activeElement;resetCallback=callback;$('#confirm-message').textContent=message;$('#confirm-dialog').showModal();$('#cancel-reset').focus();}
-  function clearMission(){for(const map of ['answers','revealed','votes','charts'])Object.keys(state()[map]).filter(k=>k.startsWith('mission')).forEach(k=>delete state()[map][k]);state().pages.missao=0;save();updateActivity('missao');updateActivity('relatorio');go(9);}
-  function revealCurrent(){const root=$('#'+chapters[scene][0]);if(chapters[scene][0]==='convivencia'&&state().chat<5){state().chat++;save();updateActivity('convivencia');return;}const b=$('[data-reveal]:not(:disabled)',root);if(b)b.click();else announce('Selecione uma alternativa na atividade antes de revelar a explicação.');}
-  function resetActivity(){const key=chapters[scene][0];askReset('Reiniciar apenas esta atividade? As outras atividades serão preservadas.',()=>{let ids=[];if(key==='diagnostico')ids=diagnostic.map((_,i)=>'diag'+i);if(key==='seguranca')ids=scams.map((_,i)=>'scam'+i);if(key==='redes')ids=feeds.map((_,i)=>'feed'+i);if(key==='direitos')ids=cases.map((_,i)=>'case'+i);if(key==='convivencia'){ids=['coexist'];state().chat=0;}if(key==='missao'||key==='relatorio'){clearMission();return;}if(key==='privacidade'){state().profile=[];delete state().pages.profile;}const group={protocolos:'privacy',blindagem:'security',saude:'health'}[key];if(group)Object.keys(state().checks).filter(k=>k.startsWith(group)).forEach(k=>delete state().checks[k]);for(const map of ['answers','revealed','votes','charts'])ids.forEach(id=>delete state()[map][id]);delete state().pages[key];save();render();});}
-  const actions = {
-    start,exit,fullscreen,prev:()=>go(scene-1),next:()=>go(scene+1),
-    panel:()=>{panelOpen=!panelOpen;syncChrome();if(panelOpen)$('#chapter-select').focus();else $('.presentation-bar [data-action="panel"]').focus();},
-    chat:()=>{if(state().chat<5){state().chat++;save();updateActivity('convivencia');const b=$('#convivencia [data-action="chat"]');if(!b.disabled)b.focus({preventScroll:true});else $('#convivencia .option').focus({preventScroll:true});}},
-    reveal:revealCurrent,
-    votes:()=>{const d=$('.vote-box',$('#'+chapters[scene][0]));if(d){d.open=true;const input=$('input',d);input.focus();}else announce('Esta atividade não precisa de votação.');},
-    report:()=>{updateActivity('relatorio');go(10);},
-    'review-mission':()=>{const first=mission.findIndex((_,i)=>!state().revealed['mission'+i]);state().pages.missao=first<0?0:first;updateActivity('missao');go(9);},
-    'reset-mission':()=>askReset('Apagar escolhas, pontuação e votos do desafio neste modo? Os módulos serão preservados.',clearMission),
-    'reset-activity':resetActivity,
-    'reset-all':()=>askReset(mode==='collective'?'Apagar todo o progresso coletivo e reiniciar a apresentação? O progresso individual será preservado.':'Apagar todo o progresso individual? O progresso coletivo será preservado.',()=>{states[mode]=defaults();scene=0;save();render();if(mode==='collective')go(0);})
+  const traces={
+    posts:['Publicação','Publicações','Fotos, legendas, horários e localização podem revelar informações sobre você e outras pessoas.','Antes de publicar, confira o público e peça autorização a quem aparece.'],
+    search:['Pesquisa','Histórico de pesquisa','Dependendo do serviço e das configurações, buscas podem ficar no histórico e ser associadas à conta ou ao dispositivo.','Revise o histórico e as opções de privacidade do serviço.'],
+    likes:['Curtida','Interesses e interações','Curtidas podem ser registradas e usadas pela plataforma para selecionar conteúdos ou recomendações.','Observe como o feed influencia o que você vê. Números não definem seu valor.'],
+    shares:['Compartilhamento','Circulação de informações','Repassar uma publicação amplia seu alcance. Ela pode chegar a pessoas que não conhecem a fonte original.','Confira autoria, data e contexto antes de compartilhar.'],
+    permissions:['Permissão','Acesso a dados','Um aplicativo pode receber acesso à localização, à câmera ou aos contatos quando você autoriza essas permissões.','Leia a finalidade e permita apenas o acesso necessário.']
   };
-  function idChapter(id){return id.startsWith('diag')?'diagnostico':id.startsWith('scam')?'seguranca':id.startsWith('feed')?'redes':id.startsWith('case')?'direitos':id.startsWith('mission')?'missao':'convivencia';}
-  function refreshDecision(id,selector){const key=idChapter(id),votesOpen=$(`[data-vote-box="${id}"]`)?.open;updateActivity(key);const box=$(`[data-vote-box="${id}"]`);if(box)box.open=!!votesOpen;if(id.startsWith('mission'))updateActivity('relatorio');if(selector)$(selector)?.focus({preventScroll:true});}
-  document.addEventListener('click',e=>{
-    const b=e.target.closest('button');if(!b||b.disabled)return;
-    if(b.dataset.action){actions[b.dataset.action]?.();return;}
-    if(b.dataset.profile!==undefined){const i=Number(b.dataset.profile);state().pages.profile=i;if(!state().profile.includes(i))state().profile.push(i);save();updateActivity('privacidade');$(`[data-profile="${i}"]`).focus({preventScroll:true});return;}
-    if(b.dataset.page){const key=b.dataset.page,max={diagnostico:4,seguranca:4,redes:4,direitos:5,missao:7}[key];state().pages[key]=Math.max(0,Math.min(max-1,page(key,max)+Number(b.dataset.delta)));save();updateActivity(key);const p=page(key,max),delta=p===max-1?-1:1;$(`[data-page="${key}"][data-delta="${delta}"]`).focus({preventScroll:true});return;}
-    if(b.dataset.answer){const id=b.dataset.answer;state().answers[id]=Number(b.dataset.option);delete state().revealed[id];save();refreshDecision(id,`[data-answer="${id}"][data-option="${b.dataset.option}"]`);return;}
-    if(b.dataset.reveal){const id=b.dataset.reveal;if(state().answers[id]===undefined)return;state().revealed[id]=true;save();refreshDecision(id,`[data-reveal="${id}"]`);return;}
-    if(b.dataset.chart){const id=b.dataset.chart;state().charts[id]=true;save();const options=$$(`[data-answer="${id}"]`).map(el=>$('span:last-child',el).textContent);$(`[data-chart-output="${id}"]`).innerHTML=chart(id,options);announce('Resultados da votação atualizados.');return;}
-    if(b.dataset.review!==undefined){state().pages.missao=Number(b.dataset.review);save();updateActivity('missao');go(9);}
+  const checks={
+    author:'Autoria: descubra quem publicou e se essa pessoa ou organização pode confirmar a informação.',
+    date:'Data: uma publicação antiga pode ser compartilhada como se fosse atual.',
+    source:'Fonte: procure o comunicado no canal original. Um logotipo ou uma captura de tela não bastam.',
+    context:'Contexto: leia além do título e confira a que situação, local e período a informação se refere.'
+  };
+  const responses={
+    support:['Apoiar a pessoa','Escute sem culpar quem foi exposto. Ofereça apoio e procure a escola ou uma pessoa de confiança.'],
+    stop:['Não ampliar a exposição','Não repasse a foto ou os comentários. Peça que a circulação pare e respeite a vontade de quem aparece.'],
+    report:['Usar as ferramentas da plataforma','Bloqueio e denúncia podem ajudar a interromper o contato. Em situações de cyberbullying, busque também apoio da escola ou de alguém de confiança.']
+  };
+  const layers={
+    password:['Senhas longas e diferentes','Use uma senha diferente em cada conta. Um gerenciador confiável pode ajudar a criar e guardar as senhas.','Nunca compartilhe senhas ou códigos de acesso.'],
+    twofactor:['Autenticação em dois fatores','Além da senha, o serviço pede outra forma de verificação. Isso dificulta o acesso de quem obteve apenas a senha.','Ative o recurso nas configurações e proteja os códigos.'],
+    recovery:['Recuperação de conta','Mantenha os meios de recuperação atualizados. Eles ajudam a recuperar o acesso se você esquecer a senha ou perder um dispositivo.','Guarde códigos de recuperação em local seguro e não os compartilhe.']
+  };
+  const notes={
+    introducao:['Educação digital',['A internet faz parte das relações sociais: é usada para estudar, conversar, trabalhar e participar de debates. Educação digital envolve compreender esse ambiente e agir com segurança e responsabilidade.','O trabalho reúne privacidade, segurança, redes sociais, convivência, saúde e direitos. Essas dimensões se relacionam e não dependem apenas de soluções técnicas.']],
+    riscos:['Exemplos de riscos',['Golpes podem usar falsas promoções, cobranças ou alguém fingindo ser conhecido. Confirme a identidade por outro canal antes de confiar em pedidos urgentes.','Dados como endereço, telefone, documentos e rotina podem ser combinados. Uma publicação aparentemente pequena pode revelar mais quando vista junto de outras.','Desinformação inclui conteúdos falsos ou fora de contexto. Cyberbullying envolve agressões e exposição repetidas: não incentive, apoie a pessoa e busque ajuda.']],
+    golpes:['Golpes e phishing',['Phishing é uma tentativa de enganar alguém para obter informações, como senhas e dados bancários. Pode usar mensagens, e-mails ou páginas falsas que imitam serviços conhecidos.','Promessas de prêmios, preços improváveis, pedidos de pagamento e ameaças de bloqueio podem fazer parte de um golpe. A aparência da mensagem não confirma sua autenticidade.','Os links e as pessoas desta demonstração são fictícios. Não há envio de informações nem acesso aos endereços exibidos.']],
+    privacidade:['Privacidade e exposição',['Configurar o público das publicações ajuda a limitar quem pode ver o conteúdo. Isso não impede que alguém faça uma cópia ou compartilhe fora do grupo escolhido.','Evite expor endereço, telefone, documentos, localização em tempo real e horários da rotina. Pense também na privacidade das outras pessoas antes de publicar fotos, vídeos ou conversas.','Permissões são acessos concedidos a um aplicativo. Revise câmera, contatos e localização nas configurações e considere se são necessários à função desejada.']],
+    pegada:['Pegada digital',['A pegada digital pode incluir registros deixados intencionalmente, como publicações, e registros ligados ao uso de serviços, como pesquisas e interações. O que é registrado depende do serviço e de suas configurações.','Apagar uma postagem não garante que todas as cópias desapareçam. Revise suas escolhas de privacidade e o conteúdo que deixa público.']],
+    desinformacao:['Compartilhamento responsável',['Curtidas e muitas mensagens repetindo a mesma informação não comprovam que ela seja verdadeira. Busque a publicação original, confira a data e leia o contexto.','Se você compartilhou uma informação falsa, envie uma correção para o mesmo público, acompanhada de uma fonte confiável. Evite continuar repassando o boato.','Os dois exemplos da tela são inventados. Mesmo um comunicado com aparência organizada precisa ser confirmado no canal original.']],
+    convivencia:['Respeito e consentimento',['Respeite opiniões diferentes e pense antes de comentar. Discordar de uma ideia não justifica atacar ou expor a pessoa.','Peça autorização antes de compartilhar fotos, vídeos ou conversas. Se alguém pede para interromper uma exposição, escute e ajude a reduzir a circulação.','Em situações de cyberbullying, não reproduza as mensagens para outras pessoas. Procure a escola ou uma pessoa de confiança e utilize as ferramentas de bloqueio e denúncia da plataforma.']],
+    contas:['Proteção e recuperação de contas',['Senhas longas e exclusivas reduzem o risco de que o vazamento de uma credencial afete várias contas. Um gerenciador confiável pode ajudar a organizar essas informações.','A autenticação em dois fatores acrescenta uma verificação, mas não dispensa os outros cuidados. Não compartilhe códigos recebidos nem códigos de recuperação.','Confira se os meios de recuperação estão atualizados e siga as orientações oficiais do serviço. Nunca informe senhas reais durante uma atividade escolar.']],
+    protecao:['Se suspeitar de uma invasão',['Use um canal oficial para revisar os acessos à conta e comunicar a suspeita ao serviço. Confira sessões, dispositivos conectados e permissões que você não reconhece.','Se precisar trocar uma senha, faça isso pelo aplicativo ou site oficial e escolha uma senha exclusiva. Procure apoio de alguém de confiança se não souber como proceder.','Mantenha o sistema, o navegador e os aplicativos atualizados. Evite instalar arquivos enviados por contatos desconhecidos.']],
+    saude:['Saúde digital e contexto',['Os cinco hábitos do trabalho são: fazer pausas, respeitar o descanso, cuidar da postura e da iluminação, reservar momentos fora das telas e proteger o sono.','Observe o contexto e as necessidades da sua rotina. Não há um único limite de tempo de tela que sirva para todas as pessoas ou situações, e este material não faz diagnósticos.','As redes exibem recortes selecionados da vida. Evite comparar toda a sua experiência com imagens editadas ou selecionadas; curtidas não definem seu valor pessoal.']],
+    direitos:['Direitos e legislação',['O Marco Civil da Internet estabelece princípios, garantias, direitos e deveres para o uso da internet no Brasil. A LGPD disciplina o tratamento de dados pessoais e protege direitos fundamentais ligados à privacidade e à liberdade.','Imagem, dignidade e direitos autorais também são tratados por outras normas. As duas leis destacadas não esgotam os assuntos do trabalho.'],[['Marco Civil da Internet — texto oficial','https://www.planalto.gov.br/ccivil_03/_ato2011-2014/2014/lei/l12965.htm'],['LGPD — texto oficial','https://www.planalto.gov.br/ccivil_03/_ato2015-2018/2018/lei/l13709.htm']]],
+    autoria:['Imagem, autoria e responsabilidade',['Peça autorização antes de publicar imagens de outras pessoas e considere pedidos para interromper a exposição. Um perfil privado também exige respeito ao consentimento.','Ao usar uma imagem, texto ou outro conteúdo em um trabalho, identifique a fonte e confira a licença ou a autorização. Citar o autor não substitui automaticamente uma permissão quando ela é necessária.']],
+    creditos:['Créditos',['Manual de Sobrevivência Digital. Trabalho escolar de Sociologia e Educação Digital.','Textos e demonstrações educativas sobre privacidade, segurança, redes sociais, convivência, saúde e direitos. Todas as pessoas e interfaces dos exemplos são fictícias.','Fontes Manrope e Space Grotesk, sob a SIL Open Font License. Licenças incluídas no arquivo de estilos. As demonstrações não alteram configurações reais nem coletam informações.']]
+  };
+  function changed(el){el.classList.remove('changed');requestAnimationFrame(()=>el.classList.add('changed'));}
+  function select(attr,key){$$(`[${attr}]`).forEach(b=>b.setAttribute('aria-pressed',String(b.getAttribute(attr)===key)));}
+  function showClue(key){if(!clues[key])return;select('data-clue',key);$('#clue-title').textContent=clues[key][0];$('#clue-text').textContent=clues[key][1];changed($('#clue-output'));}
+  function showTrace(key){if(!traces[key])return;select('data-trace',key);const data=traces[key];$('#trace-activity').textContent=data[0];$('#trace-title').textContent=data[1];$('#trace-text').textContent=data[2];$('#trace-care').textContent=data[3];changed($('#trace-output'));}
+  function verify(key){if(!checks[key])return;select('data-verify',key);$('#verify-output').textContent=checks[key];changed($('#verify-output'));}
+  function response(key){if(!responses[key])return;select('data-response',key);const box=$('#response-output');$('h3',box).textContent=responses[key][0];$('p',box).textContent=responses[key][1];changed(box);}
+  function layer(key){if(!layers[key])return;select('data-layer',key);$('#layer-title').textContent=layers[key][0];$('#layer-text').textContent=layers[key][1];$('#layer-care').textContent=layers[key][2];const route=key==='recovery'?['Perda de acesso','Recuperação','Conta']:key==='twofactor'?['Senha','Segundo fator','Acesso']:['Senha','Verificação','Acesso'];$('#route-start').textContent=route[0];$('#route-step').textContent=route[1];$('#route-end').textContent=route[2];changed($('#layer-output'));}
+  function privacy(){
+    const restricted=$('#private-profile').checked,location=$('#live-location').checked,permission=$('#app-location').checked;
+    $('#preview-audience').textContent=restricted?'Publicação visível apenas para amigos':'Publicação visível para todos';
+    $('#preview-location').textContent=location?'Localização: Praça Exemplo, agora':'Localização não aparece na publicação';
+    $('#preview-location').classList.toggle('hidden-data',!location);
+    $('#preview-permission').textContent=permission?'Aplicativo: acesso à localização permitido':'Aplicativo: acesso à localização negado';
+    $('#preview-permission').classList.toggle('hidden-data',!permission);changed($('.privacy-preview'));
+  }
+  function showNote(key){
+    const data=notes[key];if(!data)return;$('#note-title').textContent=data[0];const box=$('#note-content');box.replaceChildren();
+    data[1].forEach(text=>{const p=document.createElement('p');p.textContent=text;box.append(p);});
+    (data[2]||[]).forEach(([label,url])=>{const a=document.createElement('a');a.textContent=label;a.href=url;a.target='_blank';a.rel='noopener noreferrer';box.append(a);});
+    $('#note-dialog').showModal();
+  }
+  function announce(text){clearTimeout(noticeTimer);$('#notice').textContent=text;$('#notice').hidden=false;noticeTimer=setTimeout(()=>$('#notice').hidden=true,5500);}
+  function updateControls(){
+    $('#scene-label').textContent=scenes[current].dataset.title;$('#scene-count').textContent=`${current+1} / ${scenes.length}`;
+    $('#scene-progress').style.width=`${(current+1)/scenes.length*100}%`;
+    $('[data-action="previous"]').disabled=current===0;$('[data-action="next"]').disabled=current===scenes.length-1;
+  }
+  function go(index){
+    current=Math.max(0,Math.min(scenes.length-1,index));scenes.forEach((el,i)=>el.classList.toggle('active',i===current));updateControls();
+    scenes[current].scrollTop=0;const heading=$('h1,h2',scenes[current]);heading?.focus({preventScroll:true});
+  }
+  function nearestScene(){let best=0,distance=Infinity;scenes.forEach((el,i)=>{const d=Math.abs(el.getBoundingClientRect().top-78);if(d<distance){best=i;distance=d;}});return best;}
+  async function fullscreen(){
+    try{if(document.fullscreenElement){requestedFullscreenExit=true;await document.exitFullscreen();}else if(document.documentElement.requestFullscreen)await document.documentElement.requestFullscreen();else throw Error('unsupported');}
+    catch{requestedFullscreenExit=false;announce('Tela cheia indisponível neste navegador. Você pode continuar apresentando nesta janela.');}
+  }
+  function present(){if(presenting)return;current=nearestScene();presenting=true;document.body.classList.add('presenting');$('.presentation-controls').hidden=false;go(current);fullscreen();}
+  async function exit(){
+    if(!presenting)return;presenting=false;$$('dialog[open]').forEach(dialog=>dialog.close());document.body.classList.remove('presenting');$('.presentation-controls').hidden=true;scenes.forEach(el=>el.classList.remove('active'));
+    scenes[current].scrollIntoView({behavior:'instant',block:'start'});$('h1,h2',scenes[current])?.focus({preventScroll:true});
+    if(document.fullscreenElement){try{await document.exitFullscreen();}catch{}}updateReading();
+  }
+  function chat(){const next=$('[data-message][hidden]');if(next){next.hidden=false;changed(next);}if(!$('[data-message][hidden]')){$('[data-action="chat"]').textContent='Recomeçar conversa';$('[data-action="chat"]').dataset.action='reset-chat';}}
+  function resetChat(){$$('[data-message]').forEach(el=>el.hidden=true);const b=$('[data-action="reset-chat"]');b.textContent='Mostrar próxima mensagem';b.dataset.action='chat';}
+  function notifications(){const button=$('[data-action="notifications"]'),muted=button.getAttribute('aria-pressed')!=='true';button.setAttribute('aria-pressed',String(muted));button.textContent=muted?'Reativar demonstração':'Silenciar demonstração';$('#notification-state').textContent=muted?'Silenciadas':'Ativas';$('#notification-stack').classList.toggle('silenced',muted);}
+  const actions={present,exit,fullscreen,index:()=>$('#index-dialog').showModal(),previous:()=>go(current-1),next:()=>go(current+1),chat,'reset-chat':resetChat,notifications};
+  document.addEventListener('click',event=>{
+    const button=event.target.closest('button');if(button&&!button.disabled){
+      if(button.dataset.action)actions[button.dataset.action]?.();else if(button.dataset.note)showNote(button.dataset.note);else if(button.dataset.close)document.getElementById(button.dataset.close)?.close();else if(button.dataset.clue)showClue(button.dataset.clue);else if(button.dataset.trace)showTrace(button.dataset.trace);else if(button.dataset.verify)verify(button.dataset.verify);else if(button.dataset.response)response(button.dataset.response);else if(button.dataset.layer)layer(button.dataset.layer);return;
+    }
+    const anchor=event.target.closest('a[href^="#"]');if(!anchor)return;const target=document.getElementById(anchor.getAttribute('href').slice(1));if(!target)return;
+    if(presenting){const index=scenes.indexOf(target);if(index>=0){event.preventDefault();$('#index-dialog').close();go(index);}}else if($('#index-dialog').open)$('#index-dialog').close();
   });
-  document.addEventListener('change',e=>{const input=e.target;if(input.dataset.check){state().checks[input.dataset.check]=input.checked;save();const key=input.closest('.chapter').id;const focus=input.dataset.check;updateActivity(key);if(key==='protocolos'||key==='blindagem')updateActivity(key==='protocolos'?'blindagem':'protocolos');$(`[data-check="${focus}"]`).focus({preventScroll:true});}if(input.id==='chapter-select')go(Number(input.value),false);});
-  document.addEventListener('input',e=>{const el=e.target;if(!el.dataset.vote)return;const id=el.dataset.vote;if(!Array.isArray(state().votes[id]))state().votes[id]=[];const v=countValue(el.value);state().votes[id][Number(el.dataset.option)]=v;delete state().charts[id];const out=$(`[data-chart-output="${id}"]`);if(out)out.replaceChildren();save();});
-  $('#cancel-reset').addEventListener('click',()=>$('#confirm-dialog').close());
-  $('#confirm-reset').addEventListener('click',()=>{const fn=resetCallback;resetCallback=null;$('#confirm-dialog').close();fn?.();});
-  $('#confirm-dialog').addEventListener('close',()=>{resetCallback=null;if(focusOrigin?.isConnected)focusOrigin.focus({preventScroll:true});else if(mode==='collective')$('.presentation-bar [data-action="panel"]').focus();});
-  document.addEventListener('keydown',e=>{
-    if(mode!=='collective'||$('#confirm-dialog').open)return;
-    if(e.key==='Escape'){e.preventDefault();exit();return;}
-    if(e.altKey||e.ctrlKey||e.metaKey||e.shiftKey)return;
-    if(e.target.closest('input,textarea,select,button,a,summary,[contenteditable="true"],[data-activity]'))return;
-    if(e.key==='ArrowRight'||e.key===' '){e.preventDefault();go(scene+1);}else if(e.key==='ArrowLeft'){e.preventDefault();go(scene-1);}
+  document.addEventListener('change',event=>{if(['private-profile','live-location','app-location'].includes(event.target.id))privacy();});
+  document.addEventListener('keydown',event=>{
+    if(!presenting||$$('dialog[open]').length)return;if(event.key==='Escape'){event.preventDefault();exit();return;}
+    if(event.altKey||event.ctrlKey||event.metaKey||event.shiftKey||event.target.closest('input,select,textarea,[contenteditable="true"]'))return;
+    if(event.key==='ArrowRight'){event.preventDefault();go(current+1);}else if(event.key==='ArrowLeft'){event.preventDefault();go(current-1);}else if(event.key===' '&&!event.target.closest('button,a,summary')){event.preventDefault();go(current+1);}
   });
-  // Native Escape may be consumed by fullscreen; leave presentation mode on that exit too.
-  let wasFullscreen=false;
-  document.addEventListener('fullscreenchange',()=>{const full=!!document.fullscreenElement;if(wasFullscreen&&!full&&mode==='collective'&&!requestedFullscreenExit)exit();if(!full)requestedFullscreenExit=false;wasFullscreen=full;});
-  setInterval(()=>{if(mode==='collective'&&!document.hidden){state().elapsed++;if(state().elapsed%5===0)save();}const seconds=states.collective.elapsed;$('#elapsed').textContent=String(Math.floor(seconds/60)).padStart(2,'0')+':'+String(seconds%60).padStart(2,'0');},1000);
-  addEventListener('pagehide',save);
-  $('#manual-index').innerHTML=chapters.filter((_,i)=>![2,4,10].includes(i)).map(c=>`<a href="#${c[0]}">${c[1]} / ${c[2]}</a>`).join('');
-  $('#chapter-select').innerHTML=chapters.map((c,i)=>`<option value="${i}">${c[1]} / ${c[2]}</option>`).join('');
-  render();
-  if(location.hash){const target=document.getElementById(location.hash.slice(1));if(target)requestAnimationFrame(()=>target.scrollIntoView({behavior:'instant'}));}
+  document.addEventListener('fullscreenchange',()=>{const full=!!document.fullscreenElement;if(wasFullscreen&&!full&&presenting&&!requestedFullscreenExit)exit();if(!full)requestedFullscreenExit=false;wasFullscreen=full;});
+  let scheduled=false;
+  function updateReading(){const max=document.documentElement.scrollHeight-innerHeight;$('#reading-progress').style.width=`${max>0?Math.max(0,Math.min(100,scrollY/max*100)):0}%`;scheduled=false;}
+  addEventListener('scroll',()=>{if(!presenting&&!scheduled){scheduled=true;requestAnimationFrame(updateReading);}},{passive:true});addEventListener('resize',updateReading);updateReading();
 })();
